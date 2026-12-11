@@ -47,43 +47,43 @@ For a quick exploratory run, reduce `SHOTS` to `10_000` or `100_000` and turn `D
 
 We want to solve
 
-$$
+```math
 A x=b,\qquad A\in\mathbb{R}^{N\times N},\quad b\in\mathbb{R}^{N},\quad N=16.
-$$
+```
 
 Classically, if $A$ is invertible, $x=A^{-1}b$. Quantum mechanically, a register of $n_t=\log_2N=4$ qubits has $N$ computational basis states. It can encode a normalized vector through its amplitudes:
 
-$$
-|b\rangle=\frac{1}{\|b\|_2}\sum_{j=0}^{N-1}b_j|j\rangle.
-$$
+```math
+|b\rangle=\frac{1}{\Vert b\Vert _2}\sum_{j=0}^{N-1}b_j|j\rangle.
+```
 
 For example, the vector $(1,-2)^T$ becomes $(|0\rangle-2|1\rangle)/\sqrt{5}$. Measurement probabilities are $1/5$ and $4/5$, so direct measurement cannot distinguish this state from $(|0\rangle+2|1\rangle)/\sqrt{5}$.
 
 The desired output is
 
-$$
-|x\rangle=\frac{A^{-1}|b\rangle}{\|A^{-1}|b\rangle\|_2}
-=\frac{x}{\|x\|_2}.
-$$
+```math
+|x\rangle=\frac{A^{-1}|b\rangle}{\Vert A^{-1}|b\rangle\Vert _2}
+=\frac{x}{\Vert x\Vert _2}.
+```
 
 HHL prepares this direction rather than directly returning the classical vector $x$ and its norm. The readout stage estimates its real amplitudes. Both $|x\rangle$ and $-|x\rangle$ describe the same quantum state; an absolute classical sign requires an external convention or additional information.
 
 ### Why eigenvalues matter
 
-Since $A$ is real symmetric, the spectral theorem gives an orthonormal eigenbasis $\{|u_l\rangle\}$:
+Since $A$ is real symmetric, the spectral theorem gives an orthonormal eigenbasis $\lbrace |u_l\rangle\rbrace $:
 
-$$
+```math
 A=\sum_l\lambda_l|u_l\rangle\langle u_l|,\qquad
 |b\rangle=\sum_l\beta_l|u_l\rangle,
 \quad \beta_l=\langle u_l|b\rangle.
-$$
+```
 
 For nonzero eigenvalues, multiplying the spectral expansions proves
 
-$$
+```math
 A^{-1}=\sum_l\frac{1}{\lambda_l}|u_l\rangle\langle u_l|,
 \qquad A^{-1}|b\rangle=\sum_l\frac{\beta_l}{\lambda_l}|u_l\rangle.
-$$
+```
 
 Thus HHL needs to estimate each eigenvalue coherently, apply a reciprocal weighting, and remove the eigenvalue register without measuring it independently.
 
@@ -93,25 +93,25 @@ Thus HHL needs to estimate each eigenvalue coherently, apply a reciprocal weight
 
 Let $A=sB$, where $s=2\pi/(32T)$ and $T=0.2$. The unscaled matrix has entries
 
-$$
+```math
 B_{ij}=\begin{cases}
 d_i & i=j,\\
 1 & |i-j|=1,\\
 0.5 & |i-j|=2,\\
 0 & \text{otherwise}.
 \end{cases}
-$$
+```
 
 `np.diag(diagonal)` creates the main diagonal. `np.diag(np.ones(15), 1)` creates the first upper diagonal; offset `-1` creates its transpose. The offsets `2` and `-2` generate the second pair of diagonals. The first rows of $B$ are
 
-$$
+```math
 \begin{pmatrix}
 8 & 1 & 0.5 & 0 & \cdots\\
 1 & 9.2 & 1 & 0.5 & \cdots\\
 0.5 & 1 & 7.5 & 1 & \cdots\\
 \vdots & \vdots & \vdots & \ddots & \ddots
 \end{pmatrix}.
-$$
+```
 
 The matrix is symmetric, and the sum of absolute off-diagonal entries in any row is at most 3. By the Gershgorin circle theorem, every eigenvalue of $B$ lies in $[7.2-3,12+3]=[4.2,15]$. Since $B$ is symmetric, its eigenvalues are real and strictly positive. Therefore $A$ is positive definite and invertible.
 
@@ -121,9 +121,9 @@ The same scale multiplies the right-hand side: $b=sb_0$. This preserves the clas
 
 The unitary phase is $\phi_l=\lambda_lT/(2\pi)$. Substituting $\lambda_l=s\mu_l$ for an eigenvalue $\mu_l$ of $B$ gives $\phi_l=\mu_l/32$. The bounds above imply
 
-$$
+```math
 0.13125\leq\phi_l\leq0.46875<\frac12.
-$$
+```
 
 This avoids phase wrapping for the actual positive spectrum under the chosen signed-phase convention. It does not eliminate QPE leakage into other bins.
 
@@ -133,15 +133,15 @@ This avoids phase wrapping for the actual positive spectrum under the chosen sig
 
 A general matrix $A$ is not a valid quantum gate, because it need not preserve vector norms. For Hermitian $A$, however,
 
-$$
+```math
 U=e^{iAT}=\sum_{k=0}^{\infty}\frac{(iAT)^k}{k!}
-$$
+```
 
 is unitary: $U^\dagger=e^{-iAT}$ and $U^\dagger U=I$ because the two exponents commute. Moreover,
 
-$$
+```math
 U|u_l\rangle=e^{i\lambda_l T}|u_l\rangle=e^{2\pi i\phi_l}|u_l\rangle.
-$$
+```
 
 The eigenvalues of $A$ are now encoded in unitary eigenphases. `scipy.linalg.expm` computes the matrix exponential, not the elementwise exponential. The positive sign in $e^{iAT}$ is intentional; changing it requires changing the phase-decoding convention as well.
 
@@ -151,34 +151,34 @@ The eigenvalues of $A$ are now encoded in unitary eigenphases. `scipy.linalg.exp
 
 Let $n_p=4$ and $M=2^{n_p}=16$. For one eigenstate $|u_l\rangle$, begin with $|0\rangle^{\otimes n_p}|u_l\rangle$. Hadamards produce
 
-$$
+```math
 \frac{1}{\sqrt M}\sum_{m=0}^{M-1}|m\rangle|u_l\rangle.
-$$
+```
 
 Writing $m=\sum_{k=0}^{n_p-1}m_k2^k$, a controlled $U^{2^k}$ applies $e^{2\pi i\phi_l m_k2^k}$. Multiplying all these phases yields the logical phase-estimation state
 
-$$
+```math
 \frac{1}{\sqrt M}\sum_m e^{2\pi i m\phi_l}|m\rangle|u_l\rangle.
-$$
+```
 
 Define the QFT by
 
-$$
+```math
 F_M|m\rangle=\frac1{\sqrt M}\sum_{d=0}^{M-1}e^{2\pi i md/M}|d\rangle.
-$$
+```
 
 Applying its inverse gives the amplitude in bin $d$:
 
-$$
+```math
 a_d(\lambda_l)=\frac1M\sum_{m=0}^{M-1}e^{2\pi i m(\phi_l-d/M)}.
-$$
+```
 
 Let $\epsilon=\phi_l-d/M$. The finite geometric series gives
 
-$$
+```math
 a_d=\frac{1-e^{2\pi i M\epsilon}}{M(1-e^{2\pi i\epsilon})},\qquad
 |a_d|^2=\frac{\sin^2(\pi M\epsilon)}{M^2\sin^2(\pi\epsilon)}.
-$$
+```
 
 Use the continuous limit when the denominator vanishes. If $\phi_l=d_*/M$ exactly, the roots-of-unity sum vanishes for all $d\ne d_*$ and equals 1 for $d=d_*$. Otherwise the probability spreads across multiple bins. For a superposition input, linearity gives $\sum_{l,d}\beta_l a_d(\lambda_l)|d\rangle|u_l\rangle$.
 
@@ -205,36 +205,36 @@ This migration is documented here but not applied to the supplied source.
 
 **Code:** `controlled_rotation(qc, phase, ancilla)`.
 
-For bin $d\in\{0,\ldots,M-1\}$ define the signed phase and eigenvalue estimate by
+For bin $d\in\lbrace 0,\ldots,M-1\rbrace $ define the signed phase and eigenvalue estimate by
 
-$$
+```math
 \tilde\phi_d=\begin{cases}d/M& d\leq M/2,\\d/M-1&d>M/2,\end{cases}
 \qquad \tilde\lambda_d=\frac{2\pi}{T}\tilde\phi_d.
-$$
+```
 
 The midpoint is assigned the positive value $1/2$. This is a convention, since both signs of the endpoint have the same unitary phase. The chosen true spectrum lies strictly inside the interval. QPE leakage can nevertheless reach negative bins.
 
 The ancilla rotation matrix is
 
-$$
+```math
 R_y(\theta)=e^{-i\theta Y/2}=\begin{pmatrix}
 \cos(\theta/2)&-\sin(\theta/2)\\
 \sin(\theta/2)&\cos(\theta/2)
 \end{pmatrix}.
-$$
+```
 
 Applying it to $|0\rangle$ gives $\cos(\theta/2)|0\rangle+\sin(\theta/2)|1\rangle$. Choose a constant $C$ such that $|C/\tilde\lambda_d|\leq1$ for every rotated bin, and set
 
-$$
+```math
 \theta_d=2\arcsin(C/\tilde\lambda_d).
-$$
+```
 
 Then, conditional on phase bin $d$, the ancilla becomes
 
-$$
+```math
 \sqrt{1-g_d^2}|0\rangle+g_d|1\rangle,
 \qquad g_d=\frac{C}{\tilde\lambda_d}.
-$$
+```
 
 This is the essential nonunitary reciprocal weighting expressed as a unitary operation with an ancilla and later postselection. In this code $C=1$, and the smallest nonzero bin magnitude is $2\pi/(MT)\approx1.9635$, so every arcsine is valid. Bin zero is skipped, implementing $g_0=0$. If `N_PHASE` or `T` changes, this validity condition must be checked again.
 
@@ -251,7 +251,7 @@ For the first two loop iterations the rotation angles are approximately 1.069 an
 
 **Code:** `build_hhl()` and the postselection condition in `measure()`.
 
-The circuit creates separate phase, target and ancilla registers and initializes the target with $b/\|b\|_2$. Barriers mark logical stages; they are not mathematical operations on the state.
+The circuit creates separate phase, target and ancilla registers and initializes the target with $b/\Vert b\Vert _2$. Barriers mark logical stages; they are not mathematical operations on the state.
 
 ```text
 phase:   |0...0> ── QPE ───●──── QPE† ── measure (accept 0)
@@ -267,18 +267,18 @@ The diagram denotes register-level operations; QPE jointly acts on phase and tar
 
 Assume every occupied eigenphase is exactly representable. After QPE and rotations, the state is
 
-$$
+```math
 \sum_l\beta_l|d_l\rangle|u_l\rangle
 \left(\sqrt{1-C^2/\lambda_l^2}|0\rangle+
 \frac{C}{\lambda_l}|1\rangle\right).
-$$
+```
 
 Inverse QPE sends $|d_l\rangle|u_l\rangle$ back to $|0\rangle|u_l\rangle$, leaving the reciprocal weighting on the ancilla branch. Selecting ancilla $1$ yields the unnormalized target vector $CA^{-1}|b\rangle$. The success probability is its squared norm:
 
-$$
+```math
 P_{\rm ideal}=C^2\sum_l\frac{|\beta_l|^2}{\lambda_l^2}
-=C^2\|A^{-1}|b\rangle\|_2^2.
-$$
+=C^2\Vert A^{-1}|b\rangle\Vert _2^2.
+```
 
 Normalizing that branch produces $|x\rangle$.
 
@@ -286,17 +286,17 @@ Normalizing that branch produces $|x\rangle$.
 
 For each eigenstate, write the phase-register unitary induced by QPE as $W_l$. Then $W_l|0\rangle=\sum_d a_d(\lambda_l)|d\rangle$. Selecting the ancilla-one branch is equivalent to applying $G=\sum_d g_d|d\rangle\langle d|$ to the phase register. The subsequent inverse QPE gives $W_l^\dagger GW_l|0\rangle$. Projecting the phase register onto zero extracts
 
-$$
+```math
 f_M(\lambda_l)=\langle0|W_l^\dagger G W_l|0\rangle
 =\sum_d |a_d(\lambda_l)|^2g_d.
-$$
+```
 
 Therefore the unnormalized postselected target and its success probability are
 
-$$
+```math
 |y\rangle=\sum_l\beta_l f_M(\lambda_l)|u_l\rangle,
 \qquad P_{\rm succ}=\sum_l|\beta_l|^2|f_M(\lambda_l)|^2.
-$$
+```
 
 The normalized output is $|z\rangle=|y\rangle/\sqrt{P_{\rm succ}}$. It need not equal $|x\rangle$ because $f_M(\lambda)$ need not equal $C/\lambda$. This formula describes the actual ideal noiseless circuit, including the zero-bin rule and leakage into negative bins.
 
@@ -306,13 +306,13 @@ Postselecting only the ancilla without the phase-zero test generally leaves resi
 
 ## 7. Why standard measurement is insufficient
 
-For a normalized real state $|z\rangle=\sum_j z_j|j\rangle$, the Born rule gives $p_Z(j)=|z_j|^2$. Thus $|z_j|=\sqrt{p_Z(j)}$ but $\operatorname{sgn}(z_j)$ remains unknown.
+For a normalized real state $|z\rangle=\sum_j z_j|j\rangle$, the Born rule gives $p_Z(j)=|z_j|^2$. Thus $|z_j|=\sqrt{p_Z(j)}$ but $\mathrm{sgn}(z_j)$ remains unknown.
 
-The trick is to make two amplitudes interfere. Using $H=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, a pair $(a,b)$ transforms into $((a+b)/\sqrt2,(a-b)/\sqrt2)$. Their probability difference is
+The trick is to make two amplitudes interfere. Using $`H=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}`$, a pair $(a,b)$ transforms into $((a+b)/\sqrt2,(a-b)/\sqrt2)$. Their probability difference is
 
-$$
-\frac{|a+b|^2-|a-b|^2}{2}=2\operatorname{Re}(a^*b).
-$$
+```math
+\frac{|a+b|^2-|a-b|^2}{2}=2\mathrm{Re}(a^*b).
+```
 
 For real $a,b$ this becomes $2ab$, which is positive for equal signs and negative for opposite signs. This is the entire readout principle.
 
@@ -332,10 +332,10 @@ The three circuits are copies of the same unmeasured HHL circuit. Readout operat
 
 Flipping the least significant bit maps $2k$ to $2k+1$ and vice versa. A Hadamard on that bit applies the pair transform simultaneously for all $k$. Consequently
 
-$$
+```math
 p_A(2k)=\frac{(z_{2k}+z_{2k+1})^2}{2},\qquad
 p_A(2k+1)=\frac{(z_{2k}-z_{2k+1})^2}{2}.
-$$
+```
 
 Subtracting yields $p_A(2k)-p_A(2k+1)=2z_{2k}z_{2k+1}$. These are probabilities of full-register outcomes; they are not renormalized within each pair.
 
@@ -343,9 +343,9 @@ Subtracting yields $p_A(2k)-p_A(2k+1)=2z_{2k}z_{2k+1}$. These are probabilities 
 
 Define the cyclic decrement $D|j\rangle=|(j-1)\bmod N\rangle$. The amplitude at output index $r$ is therefore $z_{(r+1)\bmod N}$. The same Hadamard now interferes original amplitudes $(z_{2k+1},z_{(2k+2)\bmod N})$:
 
-$$
+```math
 p_B(2k)-p_B(2k+1)=2z_{2k+1}z_{(2k+2)\bmod N}.
-$$
+```
 
 For $k=7$ this compares $z_{15}$ with $z_0$, closing the cycle.
 
@@ -385,9 +385,9 @@ For comparison, `101010001` has phase value 1 and is rejected, even though its a
 
 Let $c_s(j)$ count accepted outcomes $j$ in setting $s$, and let $m_s=\sum_j c_s(j)$. The estimator is
 
-$$
+```math
 \hat p_s(j)=\frac{c_s(j)}{m_s}.
-$$
+```
 
 This estimates a conditional probability, not the joint probability of success and a target outcome. Dividing by `SHOTS` would estimate the latter and would generally give a vector of probabilities summing to much less than 1. Zero accepted shots raise an exception.
 
@@ -397,24 +397,24 @@ This estimates a conditional probability, not the joint probability of success a
 
 For original edge $j\to(j+1)\bmod N$, use setting A if $j$ is even and B otherwise. In either case `k = j // 2` gives the measured outcome pair `(2*k, 2*k+1)`. Let
 
-$$
+```math
 \Delta_j=2z_jz_{(j+1)\bmod N},\qquad
 \hat\Delta_j=\hat p_s(2k)-\hat p_s(2k+1).
-$$
+```
 
 An accepted shot defines a random variable $X$ equal to $+1$ for outcome $2k$, $-1$ for outcome $2k+1$, and $0$ for every other outcome. Then $\mathbb{E}[X]=\Delta_j$, and $\hat\Delta_j$ is its empirical mean.
 
 For independent, identically distributed accepted shots conditional on the accepted count $m_s$, Hoeffding's inequality for variables in $[-1,1]$ states
 
-$$
+```math
 \Pr(|\hat\Delta_j-\Delta_j|\geq t)\leq2e^{-m_s t^2/2}.
-$$
+```
 
 With total allowed error $\alpha=1-\texttt{CONFIDENCE}$, allocate $\alpha/N$ to each of $N$ edge tests. Solving $2e^{-m_s t^2/2}=\alpha/N$ yields
 
-$$
+```math
 t_s=\sqrt{\frac{2\ln(2N/\alpha)}{m_s}}.
-$$
+```
 
 A union bound gives simultaneous coverage of all edge contrasts with probability at least $1-\alpha$, under the sampling model. Independence between edges is not required for this union bound; the bound on each sample mean does require the assumed independent shots.
 
@@ -426,11 +426,11 @@ At fixed contrast the threshold implies a conservative accepted-shot scale propo
 
 **Code:** remaining loops in `recover_signs()`.
 
-Let $s_j=\operatorname{sgn}(z_j)$ for nonzero amplitudes. For each accepted edge define $r_j=\operatorname{sgn}(\hat\Delta_j)$. Under the correct-sign event,
+Let $s_j=\mathrm{sgn}(z_j)$ for nonzero amplitudes. For each accepted edge define $r_j=\mathrm{sgn}(\hat\Delta_j)$. Under the correct-sign event,
 
-$$
+```math
 r_j=s_js_{(j+1)\bmod N}.
-$$
+```
 
 Because $s_j^2=1$, either known endpoint determines the other: $s_{j+1}=r_js_j$ or $s_j=r_js_{j+1}$. Choosing the first observed component as positive fixes one arbitrary global sign. Along a path, the inferred sign is the product of its edge signs times the starting sign.
 
@@ -442,9 +442,9 @@ All nonzero amplitudes can be reconstructed up to one global sign if their relia
 
 Finally,
 
-$$
+```math
 \hat z_j=s_j\sqrt{\hat p_Z(j)}.
-$$
+```
 
 If all required signs are known, $\sum_j\hat z_j^2=\sum_j\hat p_Z(j)=1$. This gives a normalized real estimate up to the arbitrary reference sign. For general complex states, these measurements reveal only real parts of neighbor coherences; extra phase-sensitive settings and a different reconstruction are required.
 
@@ -504,7 +504,7 @@ The main script prints successful shot counts, relative signs, contrasts, recons
 - **Readout scalability:** three settings suffice for the chosen real-state cycle construction only when the reliable graph connects the relevant support. The number of outcomes, classical output size, and required samples can still scale with $N$. Three circuits do not mean three shots or constant total cost.
 - **Conditioning:** small eigenvalues amplify inverse-solution sensitivity. A near-singular or indefinite problem requires an appropriate phase range, reciprocal cutoff and scaling constant. Changing `N_TARGET` also requires replacing the hard-coded matrix and vector dimensions.
 - **Complex amplitudes:** add phase-sensitive interference (for example, a suitable phase gate before the Hadamard) to obtain imaginary coherences; sign propagation alone is insufficient.
-- **Classical normalization:** on an exact-grid problem the norm of the classical solution is $\|b\|_2\sqrt{P_{\rm ideal}}/C$ for $C>0$. Substituting finite-QPE joint success probability instead gives the norm of the filtered approximation scaled by $\|b\|_2/C$, not necessarily the exact norm. A classical scalar sign convention is also necessary.
+- **Classical normalization:** on an exact-grid problem the norm of the classical solution is $\Vert b\Vert _2\sqrt{P_{\rm ideal}}/C$ for $C>0$. Substituting finite-QPE joint success probability instead gives the norm of the filtered approximation scaled by $\Vert b\Vert _2/C$, not necessarily the exact norm. A classical scalar sign convention is also necessary.
 - **No speedup claim:** the dense matrix exponential, controlled-unitary synthesis, initialization of arbitrary amplitudes and full classical vector readout do not satisfy the efficient-access/output assumptions of the original HHL complexity result. The present code is a small pedagogical simulation, not hardware-ready or fault-tolerant.
 - **Engineering improvements:** make the matrix and parameters configurable, add a `main()` guard and unit tests, use a graph traversal, report disconnected components explicitly, and separate visualization from numerical computation. The supplied `hhl.py` deliberately preserves the original implementation rather than introducing these behavioral changes.
 
